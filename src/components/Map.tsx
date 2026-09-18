@@ -5,8 +5,20 @@ import { generateMockData, getCountyData, type CountyData } from '../services/da
 import { getColorForRatio } from '../utils/colorMapper';
 import 'leaflet/dist/leaflet.css';
 
-// Fix for default marker icons in react-leaflet (if needed)
-// This is only needed if using markers, which we're not currently using
+type CountyFeature = {
+  id?: string | number;
+  properties?: Record<string, unknown> | null;
+};
+
+const getCountyId = (feature: CountyFeature): string => {
+  return (
+    String(feature.id || '') ||
+    String(feature.properties?.GEO_ID || '') ||
+    `${String(feature.properties?.STATE || '')}${String(feature.properties?.COUNTY || '')}` ||
+    String(feature.properties?.NAME || '') ||
+    ''
+  );
+};
 
 export default function CountyMap(): JSX.Element {
   const [geoJsonData, setGeoJsonData] = useState<FeatureCollection | null>(null);
@@ -35,17 +47,9 @@ export default function CountyMap(): JSX.Element {
         // The plotly dataset uses FIPS codes in the id field
         const countyIds: string[] = [];
         data.features.forEach((feature) => {
-          if (feature.properties) {
-            // Try different possible ID fields (FIPS code is most common)
-            const id = 
-              String(feature.properties.id || '') ||
-              (feature.properties.GEO_ID as string) ||
-              ((feature.properties.STATE as string) || '') + ((feature.properties.COUNTY as string) || '') ||
-              (feature.properties.NAME as string) ||
-              '';
-            if (id) {
-              countyIds.push(id);
-            }
+          const id = getCountyId(feature);
+          if (id) {
+            countyIds.push(id);
           }
         });
         
@@ -62,7 +66,7 @@ export default function CountyMap(): JSX.Element {
       });
   }, []);
 
-  const getCountyStyle = (feature?: { properties?: { [key: string]: unknown } }) => {
+  const getCountyStyle = (feature?: CountyFeature) => {
     if (!feature || !feature.properties) {
       return {
         fillColor: '#ccc',
@@ -73,14 +77,7 @@ export default function CountyMap(): JSX.Element {
       };
     }
 
-    // Get county ID (prioritize FIPS code from id field)
-    const countyId =
-      String(feature.properties.id || '') ||
-      (feature.properties.GEO_ID as string) ||
-      ((feature.properties.STATE as string) || '') + ((feature.properties.COUNTY as string) || '') ||
-      (feature.properties.NAME as string) ||
-      '';
-
+    const countyId = getCountyId(feature);
     const data = getCountyData(countyId, countyData);
     
     if (!data) {
@@ -106,18 +103,12 @@ export default function CountyMap(): JSX.Element {
     };
   };
 
-  const onEachCounty = (feature: { properties?: { [key: string]: unknown } }, layer: L.Layer) => {
+  const onEachCounty = (feature: CountyFeature, layer: L.Layer) => {
     if (!feature.properties) return;
 
-    const countyId =
-      String(feature.properties.id || '') ||
-      (feature.properties.GEO_ID as string) ||
-      ((feature.properties.STATE as string) || '') + ((feature.properties.COUNTY as string) || '') ||
-      (feature.properties.NAME as string) ||
-      '';
-
+    const countyId = getCountyId(feature);
     const data = getCountyData(countyId, countyData);
-    const countyName = (feature.properties.NAME as string) || 'Unknown County';
+    const countyName = String(feature.properties.NAME || 'Unknown County');
 
     if (data) {
       // Recalculate ratio from monthly rent and price to ensure accuracy
@@ -227,4 +218,3 @@ export default function CountyMap(): JSX.Element {
     </div>
   );
 }
-

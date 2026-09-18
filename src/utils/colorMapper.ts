@@ -6,11 +6,6 @@
 const THRESHOLD = 0.007; // 0.7%
 
 /**
- * Minimum ratio for color scaling (0%)
- */
-const MIN_RATIO = 0.0;
-
-/**
  * Maximum ratio for color scaling (2% = 0.02)
  * Values above this will be maximum green
  */
@@ -60,4 +55,3 @@ export function getRatioRange(ratios: number[]): { min: number; max: number } {
     max: Math.max(...ratios),
   };
 }
-
