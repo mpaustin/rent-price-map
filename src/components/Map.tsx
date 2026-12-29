@@ -41,7 +41,19 @@ export default function CountyMap() {
         <p>Annual gross yield proxy = monthly ratio × 12. This excludes expenses and measures neither cap rate nor return.</p>
       </div>
     </header>
-    <MapContainer bounds={[[24, -125], [50, -66]]} minZoom={2} maxZoom={12} zoomSnap={0.25} preferCanvas attributionControl={false}>
+    {/* Let each wheel frame update the canvas without waiting for a CSS zoom transition. */}
+    <MapContainer
+      bounds={[[24, -125], [50, -66]]}
+      minZoom={2}
+      maxZoom={12}
+      zoomSnap={0}
+      zoomDelta={0.5}
+      wheelPxPerZoomLevel={45}
+      wheelDebounceTime={16}
+      zoomAnimation={false}
+      preferCanvas
+      attributionControl={false}
+    >
       <GeoJSON key={mode} data={maps[mode]} style={feature => {
         const [rent, value] = rows[String(feature?.id)] ?? []
         return {
