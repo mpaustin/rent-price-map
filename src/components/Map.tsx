@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MapContainer, GeoJSON } from 'react-leaflet'
 import { loadMaps, snapshot, type Mode } from '../services/dataService'
-import { getColorForRatio } from '../utils/colorMapper'
+import { aboveScale, belowScale, getColorForRatio, NO_PAIR } from '../utils/colorMapper'
 import './Map.css'
 
 export default function CountyMap() {
@@ -45,8 +45,8 @@ export default function CountyMap() {
       <GeoJSON key={mode} data={maps[mode]} style={feature => {
         const [rent, value] = rows[String(feature?.id)] ?? []
         return {
-          color: '#fffaf2', weight: 0.55, fillOpacity: 0.77,
-          fillColor: rent && value ? getColorForRatio(rent / value) : '#a6a6a6',
+          color: '#fbf8f1', weight: 0.65, fillOpacity: 1,
+          fillColor: rent && value ? getColorForRatio(rent / value) : NO_PAIR,
         }
       }} onEachFeature={(feature, layer) => {
         const [rent, value] = rows[String(feature.id)] ?? []
@@ -68,7 +68,9 @@ export default function CountyMap() {
     </MapContainer>
     <footer>
       <b>Monthly rent / value</b>
-      <span>Below 0.7%</span><span>0.7% or more</span><span>No pair</span>
+      <span><i style={{ background: belowScale }} />Below 0.7%</span>
+      <span><i style={{ background: aboveScale }} />0.7% or more</span>
+      <span><i style={{ background: NO_PAIR }} />No pair</span>
       <small>Boundaries · U.S. Census Bureau</small>
     </footer>
   </main>

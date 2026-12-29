@@ -1,47 +1,72 @@
-main {
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  color: #40291e;
-  background: #f9f1e5;
-  font: 14px/1.45 system-ui, sans-serif;
+@import '@fontsource-variable/dm-sans';
+@import '@fontsource-variable/manrope';
+
+:root {
+  --canvas: #f4f0e7;
+  --surface: #fbf8f1;
+  --ink: #26251e;
+  --ink-secondary: #544e44;
+  --border: #e0d7c8;
+  --border-strong: #c7b8a2;
+  --accent: #8b4b2b;
+  --accent-soft: #f0e3d3;
+  --button: #302b24;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 14px/1.45 'DM Sans Variable', sans-serif;
 }
+body { margin: 0; }
+main { height: 100dvh; display: flex; flex-direction: column; }
 header, footer, nav { display: flex; align-items: center; flex-wrap: wrap; }
-header { padding: 16px 3%; gap: 10px 4%; }
+header, footer { background: var(--surface); }
+header { padding: 16px 3%; gap: 10px 4%; border-bottom: 1px solid var(--border); }
 header div:last-child { flex: 1 1 450px; }
-h1 { margin: 0 0 8px; font: bold 26px Georgia, serif; }
-p { margin: 3px 0 0; }
-a { color: #714025; }
+h1 { margin: 0 0 10px; font: 800 26px/1.2 'Manrope Variable', sans-serif; letter-spacing: -.035em; }
+p { margin: 3px 0 0; color: var(--ink-secondary); }
+a { color: var(--accent); text-underline-offset: 3px; }
 nav { gap: 4px; }
 button {
   font: inherit;
-  font-weight: 600;
-  padding: 10px;
+  font-weight: 650;
+  padding: 11px 12px;
   cursor: pointer;
-  border: 1px solid #885c42;
+  border: 1px solid var(--border-strong);
   color: inherit;
-  background: transparent;
-  border-radius: 6px;
+  background: var(--surface);
+  border-radius: 9px;
 }
-button[aria-pressed=true] { background: #543526; color: white; }
-main .leaflet-container { flex: 1; min-height: 200px; background: #dec5ad; }
-footer { gap: 6px 16px; padding: 12px 3%; }
-footer span::before {
-  content: '';
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 5px;
-  background: #fa6946;
+button:hover, main .leaflet-bar a:hover { background: var(--accent-soft); }
+button[aria-pressed=true] { background: var(--button); border-color: var(--button); color: var(--surface); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+main .leaflet-container { flex: 1; min-height: 200px; background: var(--canvas); font-family: inherit; }
+main .leaflet-bar, main .leaflet-popup-content-wrapper, main .county-tooltip {
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  box-shadow: 0 3px 12px #302b241a;
 }
-footer span:nth-of-type(2)::before { background: #80de4b; }
-footer span:last-of-type::before { background: #aaa; }
-small { margin-left: auto; }
+main .leaflet-bar { overflow: hidden; }
+main .leaflet-bar a, main .leaflet-popup-content-wrapper, main .leaflet-popup-tip, main .county-tooltip {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+main .leaflet-container a.leaflet-popup-close-button { color: var(--accent); }
+main .leaflet-popup-content, main .county-tooltip { font: 13px/1.65 'DM Sans Variable', sans-serif; }
+main .leaflet-popup-content { margin: 16px 24px 16px 16px; }
+main .county-tooltip { padding: 10px 14px; white-space: normal; width: max-content; max-width: 265px; }
+main .county-tooltip::before,
+main .leaflet-container:has(.leaflet-popup) .county-tooltip { display: none; }
+footer { gap: 6px 16px; padding: 12px 3%; border-top: 1px solid var(--border); }
+footer span { display: inline-flex; align-items: center; gap: 5px; }
+footer i { width: 32px; height: 12px; border-radius: 3px; }
+footer span:last-of-type i { width: 12px; }
+small { margin-left: auto; color: var(--ink-secondary); }
 @media (max-width: 650px) {
   main { font-size: 12px; }
   header, footer { padding: 8px 3%; }
   h1 { font-size: 21px; }
   footer { gap: 4px 10px; }
+  footer i { width: 22px; }
   footer b { width: 100%; }
   small { margin: 0; }
 }
