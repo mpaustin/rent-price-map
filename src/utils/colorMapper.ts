@@ -1,21 +1,40 @@
-const THRESHOLD = 0.007
-const MAX_RATIO = 0.02
 export const NO_PAIR = '#aaa9a3'
+const THRESHOLD = 0.007
+const stops: [number, number[]][] = [
+  [0.002, [104, 8, 41]],
+  [0.003, [166, 20, 41]],
+  [0.004, [214, 50, 36]],
+  [0.005, [240, 103, 34]],
+  [0.006, [250, 168, 37]],
+  [THRESHOLD, [255, 228, 82]],
+  [0.008, [176, 204, 63]],
+  [0.009, [87, 163, 64]],
+  [0.012, [5, 77, 49]],
+]
 
-function blend(start: number[], end: number[], fraction: number) {
-  const channels = start.map((v, i) => Math.round(v + (end[i] - v) * fraction))
-  return `rgb(${channels.join(', ')})`
-}
+const min = stops[0][0]
+const max = stops[stops.length - 1][0]
+const position = (ratio: number) => `${100 * (ratio - min) / (max - min)}%`
+const rgb = (channels: number[]) => `rgb(${channels.join(', ')})`
 
-// Monthly ratios run from brick to peach, then sage to forest green.
 export function getColorForRatio(ratio: number): string {
-  return ratio < THRESHOLD
-    ? blend([143, 47, 38], [239, 176, 146], Math.max(0, ratio / THRESHOLD))
-    : blend([148, 180, 127], [32, 88, 65], Math.min(1, (ratio - THRESHOLD) / (MAX_RATIO - THRESHOLD)))
+  if (!Number.isFinite(ratio)) return NO_PAIR
+  const clipped = Math.max(min, Math.min(max, ratio))
+  const upper = stops.findIndex(([value]) => value >= clipped)
+  if (!upper) return rgb(stops[0][1])
+  const [low, start] = stops[upper - 1]
+  const [high, end] = stops[upper]
+  const fraction = (clipped - low) / (high - low)
+  return rgb(start.map((v, i) => Math.round(v + (end[i] - v) * fraction)))
 }
 
-export const belowScale = `linear-gradient(to right, ${getColorForRatio(0)}, ${getColorForRatio(THRESHOLD - Number.EPSILON)})`
-export const aboveScale = `linear-gradient(to right, ${getColorForRatio(THRESHOLD)}, ${getColorForRatio(MAX_RATIO)})`
+const colors = stops.map(([value, color]) => `${rgb(color)} ${position(value)}`)
+export const gradient = `linear-gradient(to right, ${colors.join(', ')})`
+export const ticks = stops.map(([value]) => ({
+  left: position(value),
+  threshold: value === THRESHOLD,
+  label: `${value === min ? '≤' : value === max ? '≥' : ''}${(100 * value).toFixed(1)}%`,
+}))
 
 /**
  * Calculates min and max ratios from a dataset

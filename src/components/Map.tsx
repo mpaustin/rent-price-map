@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { MapContainer, GeoJSON } from 'react-leaflet'
 import { loadMaps, snapshot, type Mode } from '../services/dataService'
-import { aboveScale, belowScale, getColorForRatio, NO_PAIR } from '../utils/colorMapper'
+import { gradient, ticks, getColorForRatio, NO_PAIR } from '../utils/colorMapper'
 import './Map.css'
 
 export default function CountyMap() {
@@ -68,9 +68,14 @@ export default function CountyMap() {
     </MapContainer>
     <footer>
       <b>Monthly rent / value</b>
-      <span><i style={{ background: belowScale }} />Below 0.7%</span>
-      <span><i style={{ background: aboveScale }} />0.7% or more</span>
-      <span><i style={{ background: NO_PAIR }} />No pair</span>
+      <div className="scale" style={{ background: gradient }}>
+        {ticks.map(({ left, label, threshold }) =>
+          <span key={label} style={{ left }}>
+            {threshold ? <strong aria-label={label + ' threshold'}>{label}</strong> : label}
+          </span>
+        )}
+      </div>
+      <span className="missing"><i style={{ background: NO_PAIR }} />No pair</span>
       <small>Boundaries · U.S. Census Bureau</small>
     </footer>
   </main>

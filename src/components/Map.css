@@ -57,16 +57,39 @@ main .county-tooltip { padding: 10px 14px; white-space: normal; width: max-conte
 main .county-tooltip::before,
 main .leaflet-container:has(.leaflet-popup) .county-tooltip { display: none; }
 footer { gap: 6px 16px; padding: 12px 3%; border-top: 1px solid var(--border); }
-footer span { display: inline-flex; align-items: center; gap: 5px; }
-footer i { width: 32px; height: 12px; border-radius: 3px; }
-footer span:last-of-type i { width: 12px; }
+.scale {
+  position: relative;
+  width: min(460px, 90%);
+  height: 12px;
+  border-radius: 3px;
+  margin: 0 20px 21px;
+}
+.scale span {
+  position: absolute;
+  top: 100%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.scale span::before {
+  content: '';
+  display: block;
+  width: 1px;
+  height: 4px;
+  background: var(--button);
+  margin: 0 auto;
+}
+.scale strong { font-weight: 850; }
+.missing { display: inline-flex; align-items: center; gap: 5px; }
+.missing i { width: 12px; height: 12px; border-radius: 3px; }
 small { margin-left: auto; color: var(--ink-secondary); }
 @media (max-width: 650px) {
   main { font-size: 12px; }
   header, footer { padding: 8px 3%; }
   h1 { font-size: 21px; }
   footer { gap: 4px 10px; }
-  footer i { width: 22px; }
+  .scale { width: 100%; }
+  .scale span { font-size: clamp(9px, 2.8vw, 12px); }
   footer b { width: 100%; }
   small { margin: 0; }
 }
