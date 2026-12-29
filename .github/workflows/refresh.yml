@@ -1,0 +1,38 @@
+name: County data refresh
+on:
+  schedule:
+    - cron: '17 14 25 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+concurrency: county-refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/cache@v4
+        with:
+          path: .refresh
+          key: county-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: county-v1-
+      - run: python3 scripts/refresh.py ${{ github.event_name == 'workflow_dispatch' && '--manual' || '' }}
+      - run: python3 -m unittest discover -s scripts
+      - name: Propose newer snapshots
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add src/data/acs.json src/data/market.json
+          if git diff --cached --quiet; then exit 0; fi
+          branch="refresh/counties-$(git write-tree)"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update county observations"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" --fill
