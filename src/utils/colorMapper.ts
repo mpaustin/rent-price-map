@@ -16,7 +16,7 @@ const MAX_RATIO = 0.02;
  * Below 0.7% threshold: red shades (darker red for lower values)
  * Above 0.7% threshold: green shades (darker green for higher values)
  * 
- * @param ratio The rent/price ratio (annual rent / property value)
+ * @param ratio The rent/price ratio (monthly rent / property value)
  * @returns Hex color string
  */
 export function getColorForRatio(ratio: number): string {
